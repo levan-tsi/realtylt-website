@@ -220,7 +220,7 @@ export function Header() {
           {/* Nav — live: bold uppercase #808080, hover #000, boxed CONNECT. Sized down from
               15px/gap-6 so ten items and the logo share one 1250px row without wrapping. */}
           <nav aria-label="Primary" className="hidden xl:block">
-            <ul className="flex items-center gap-4 text-[13px] font-bold uppercase tracking-[0.03em] night:gap-5 night:text-[15px] night:font-medium night:normal-case night:tracking-[-0.005em]">
+            <ul className="flex items-center gap-4 text-[13px] font-bold uppercase tracking-[0.03em] night:gap-4 night:text-[15px] night:font-medium night:normal-case night:tracking-[-0.005em]">
               {NAV.map((item) => {
                 const boxed = item.label === "Connect";
                 const active = pathname === item.href;
