@@ -334,7 +334,7 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
 export const FAQ: readonly { q: string; a: string }[] = [
   {
     q: "Is this a real contract?",
-    a: "Yes. Every request is for work in a notice a federal agency has published. Federal agencies publish most contract opportunities on SAM.gov. We tell you the agency, the place and the dates, and you are welcome to ask for the notice number and look it up.",
+    a: "Yes. Every request is for work in a notice a federal agency has published. Federal agencies publish most contract opportunities on SAM.gov. Our request gives you the scope, the place and the dates you need to price the work. The agency and the notice are named in the written subcontract, before any work starts.",
   },
   {
     q: "Does sending a price commit me to anything?",
