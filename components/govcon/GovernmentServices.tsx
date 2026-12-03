@@ -164,7 +164,7 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
         <div className="space-y-10">
         <Block title="Why you heard from us">
           <p>
-            A federal agency has posted a contract for a service your business offers, in or near your area. We
+            A federal agency has published a notice for a service your business offers, in or near your area. We
             found your business through public business directories and asked whether you would price the work.
           </p>
         </Block>
@@ -240,7 +240,7 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
       <Section
         id="verify"
         title="How to check who we are"
-        intro={<p>You should not have to take our word for it. Our federal registration is public.</p>}
+        intro={<p>You should not have to take our word for it. Our registration is listed in SAM.gov&rsquo;s public search.</p>}
       >
         <ol>
           {[
@@ -249,13 +249,13 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
               <a href="https://sam.gov/search/?index=ei" target="_blank" rel="noopener noreferrer" className={`${LINK} text-ink`}>
                 SAM.gov<span className="sr-only"> (opens in a new tab)</span>
               </a>
-              , the government&rsquo;s own register of businesses that can hold federal contracts.
+              , the official U.S. government website where businesses register to compete for federal contracts.
             </>,
             <>
               Search for {c.legalName}
               {c.uei ? <>, or for our UEI, {c.uei}</> : null}.
             </>,
-            <>Check that the name{c.address ? ", the address" : ""} and the contact details match what we sent you.</>,
+            <>Check that the name{c.address ? " and the address" : ""} match what we sent you.</>,
           ].map((step, i) => (
             <li key={i} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 border-t border-line py-4 leading-relaxed text-ink-soft first:border-t-0 first:pt-0">
               <span aria-hidden className="pt-px text-stone">
@@ -334,7 +334,7 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
 export const FAQ: readonly { q: string; a: string }[] = [
   {
     q: "Is this a real contract?",
-    a: "Yes. Every request is for a contract a federal agency has posted publicly. We tell you the agency, the place and the dates, and you are welcome to ask for the notice number and read it yourself on SAM.gov.",
+    a: "Yes. Every request is for work in a notice a federal agency has published. Federal agencies publish most contract opportunities on SAM.gov. We tell you the agency, the place and the dates, and you are welcome to ask for the notice number and look it up.",
   },
   {
     q: "Does sending a price commit me to anything?",
@@ -346,7 +346,7 @@ export const FAQ: readonly { q: string; a: string }[] = [
   },
   {
     q: "Do I need to register with the government?",
-    a: "Usually not. REALTYLT LLC holds the contract, and a business working for us as a subcontractor does not need its own SAM.gov registration. If a contract needs something from you, such as a licence or proof of insurance, we tell you before you price it.",
+    a: "Not to send us a price. SAM.gov registration is for businesses that apply for federal awards directly, and REALTYLT LLC is the one that applies. If a contract needs something from you, such as a licence or proof of insurance, we tell you before you price it.",
   },
   {
     q: "Will you share my price?",

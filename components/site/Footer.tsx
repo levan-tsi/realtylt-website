@@ -3,6 +3,7 @@ import Image from "next/image";
 import { LeadForm } from "@/components/leads/LeadForm";
 import { EqualHousingMark } from "@/components/site/EqualHousingMark";
 import { FOOTER_NAV, SITE } from "@/lib/site";
+import { FooterLeadGate } from "@/components/site/FooterLeadGate";
 import { FooterShell } from "@/components/site/FooterShell";
 import { NightLabel } from "@/components/site/NightLabel";
 
@@ -36,22 +37,24 @@ export function Footer() {
           block ran at 1.4:1 with nothing but the veil. The attribute is inert on every other page
           and in every other theme: nothing outside the home page's scene looks for it. */}
       <div className="mx-auto grid max-w-[1250px] gap-16 px-4 py-16 md:grid-cols-[1.25fr_1fr] md:gap-20 md:py-24 lg:px-8">
-        <section data-quiet aria-labelledby="footer-form-heading">
-          <h2 id="footer-form-heading" className="t-h3 text-ink">
-            Tell us what you&rsquo;re looking for
-          </h2>
-          {/* The words here are the owner's and the best writing on the site; only the SIZE
-              changes. `.t-small` reads at 16px on a phone, where this paragraph is the first
-              thing anyone reaching the footer form actually reads. */}
-          <p className="t-small mt-3 max-w-md">
-            A house, a neighborhood, a number you need to hit. We read every message and answer
-            seven days a week.
-          </p>
-          {/* First/Last split matches the rest of the site's lead forms. */}
-          <div className="mt-7">
-            <LeadForm splitName submitLabel="Send us a message" />
-          </div>
-        </section>
+        <FooterLeadGate>
+          <section data-quiet aria-labelledby="footer-form-heading">
+            <h2 id="footer-form-heading" className="t-h3 text-ink">
+              Tell us what you&rsquo;re looking for
+            </h2>
+            {/* The words here are the owner's and the best writing on the site; only the SIZE
+                changes. `.t-small` reads at 16px on a phone, where this paragraph is the first
+                thing anyone reaching the footer form actually reads. */}
+            <p className="t-small mt-3 max-w-md">
+              A house, a neighborhood, a number you need to hit. We read every message and answer
+              seven days a week.
+            </p>
+            {/* First/Last split matches the rest of the site's lead forms. */}
+            <div className="mt-7">
+              <LeadForm splitName submitLabel="Send us a message" />
+            </div>
+          </section>
+        </FooterLeadGate>
 
         <div data-quiet>
           {/* The night cut: the same artwork with the navy lit (round 53). The whole site is night

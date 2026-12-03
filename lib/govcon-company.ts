@@ -32,20 +32,25 @@ export interface GovconCompany {
 
 export const GOVCON_COMPANY: GovconCompany = {
   legalName: "REALTYLT LLC",
-  uei: null, // OWNER-INPUT: 12 characters, from SAM.gov
-  cage: null, // OWNER-INPUT: 5 characters, from SAM.gov
-  naics: [], // OWNER-INPUT: only the codes on his SAM profile (the eight in GOVCON_SERVICES are candidates, not facts)
-  smallUnder: [], // OWNER-INPUT: codes under which REALTYLT LLC represents itself small in SAM
-  samActiveUntil: null, // OWNER-INPUT: YYYY-MM-DD (the design says 2027-07-15; confirm on SAM.gov before use)
-  pointOfContact: null, // OWNER-INPUT: { name, title }
-  email: null, // OWNER-INPUT: "govcon@realtylt.com" once the mailbox exists and receives
-  phone: null, // OWNER-INPUT: the GovCon number, once bought (Phase 6)
-  // OWNER-INPUT: REALTYLT LLC's postal address. The plan's candidate is the site's own address
-  // (1097 Route 55 Suite 9, Lagrangeville, NY 12540); left null until he confirms it is the LLC's and it
-  // matches the CRM's GovCon postal_address, because a capability statement with a wrong address is worse
-  // than one without.
-  address: null,
-  subPaymentTerms: null, // OWNER-INPUT: how and when subcontractors are paid
+  // The next six facts are read from the SAM.gov entity record for REALTYLT LLC (printed 2026-12-02, saved as
+  // exhibit I of the DIBBS package: page 1 identity and address, page 3 contact and NAICS codes).
+  uei: "NNWNUATUKZN1",
+  cage: "9RYT7",
+  // The codes on the SAM profile, in SAM's order, EXCEPT 531210 (offices of real estate agents and brokers, SAM's
+  // primary code): this page carries no real estate content (OD18). The eight in GOVCON_SERVICES are candidates;
+  // only 561710 and 561720 are on the profile.
+  naics: [
+    "236115", "236116", "236118", "236210", "236220", "238110", "238220", "238320", "314910", "326111",
+    "326112", "326199", "541611", "561110", "561210", "561499", "561599", "561710", "561720", "561790",
+  ],
+  smallUnder: [], // OWNER-INPUT: the SAM entity page does not list small-business status per code (it is in Reps and Certs, not printed)
+  samActiveUntil: "2027-07-15", // SAM page 1: Active Registration, expiration Jul 15, 2027
+  pointOfContact: { name: "Levan Tsiklauri", title: "Owner" }, // SAM page 3: Government Business POC
+  email: null, // OWNER-INPUT: "govcon@realtylt.com" once the mailbox exists and receives. SAM holds a personal Gmail address; the page says price requests come FROM this address, so it is not used.
+  phone: null, // OWNER-INPUT: the GovCon number, once bought (Phase 6). SAM holds a personal number; not used.
+  // SAM page 1, physical address. A home office: it appears in the capability statement and the JSON-LD.
+  address: { street: "150 Hooker Ave", locality: "Poughkeepsie", region: "NY", postalCode: "12601" },
+  subPaymentTerms: null, // OWNER-INPUT: how and when subcontractors are paid (not held by SAM)
 };
 
 export const GOVCON_PAGE_PATH = "/government-services";
@@ -75,6 +80,24 @@ export const NAICS_NAMES: Readonly<Record<string, string>> = {
   "561492": "Court reporting and stenotype services",
   "611430": "Professional and management development training",
   "561790": "Other services to buildings and dwellings",
+  // The remaining codes on the SAM profile, titled as SAM prints them.
+  "236115": "New single-family housing construction (except for-sale builders)",
+  "236116": "New multifamily housing construction (except for-sale builders)",
+  "236118": "Residential remodelers",
+  "236210": "Industrial building construction",
+  "236220": "Commercial and institutional building construction",
+  "238110": "Poured concrete foundation and structure contractors",
+  "238220": "Plumbing, heating, and air-conditioning contractors",
+  "238320": "Painting and wall covering contractors",
+  "314910": "Textile bag and canvas mills",
+  "326111": "Plastics bag and pouch manufacturing",
+  "326112": "Plastics packaging film and sheet (including laminated) manufacturing",
+  "326199": "All other plastics product manufacturing",
+  "541611": "Administrative management and general management consulting services",
+  "561110": "Office administrative services",
+  "561210": "Facilities support services",
+  "561499": "All other business support services",
+  "561599": "All other travel arrangement and reservation services",
 };
 
 const set = (s: string | null | undefined): s is string => typeof s === "string" && s.trim().length > 0;

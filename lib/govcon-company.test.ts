@@ -18,18 +18,23 @@ import { FILLED } from "@/test/govcon-company-fixture";
 
 
 describe("the shipped config", () => {
-  it("invents no fact: every OWNER-INPUT field is null or empty", () => {
+  it("holds the SAM.gov facts (entity record printed 2026-12-02) and invents nothing SAM does not hold", () => {
     expect(GOVCON_COMPANY.legalName).toBe("REALTYLT LLC");
-    for (const k of ["uei", "cage", "samActiveUntil", "pointOfContact", "email", "phone", "address", "subPaymentTerms"] as const) {
-      expect(GOVCON_COMPANY[k], k).toBeNull();
-    }
-    expect(GOVCON_COMPANY.naics).toEqual([]);
+    expect(GOVCON_COMPANY.uei).toBe("NNWNUATUKZN1");
+    expect(GOVCON_COMPANY.cage).toBe("9RYT7");
+    expect(GOVCON_COMPANY.samActiveUntil).toBe("2027-07-15");
+    expect(GOVCON_COMPANY.pointOfContact).toEqual({ name: "Levan Tsiklauri", title: "Owner" });
+    expect(GOVCON_COMPANY.address).toEqual({ street: "150 Hooker Ave", locality: "Poughkeepsie", region: "NY", postalCode: "12601" });
+    expect(GOVCON_COMPANY.naics).toHaveLength(20)
+    expect(GOVCON_COMPANY.naics).not.toContain("531210");
+    expect(GOVCON_COMPANY.naics).toContain("561720");
+    for (const k of ["email", "phone", "subPaymentTerms"] as const) expect(GOVCON_COMPANY[k], k).toBeNull();
     expect(GOVCON_COMPANY.smallUnder).toEqual([]);
   });
 
-  it("is not ready to publish, and says which facts are missing", () => {
+  it("is not ready to publish while the GovCon mailbox is not set, and says so", () => {
     expect(publishReady()).toBe(false);
-    expect(missingFacts()).toEqual(["UEI", "CAGE code", "NAICS codes", "point of contact", "email", "postal address"]);
+    expect(missingFacts()).toEqual(["email"]);
   });
 });
 
@@ -82,7 +87,9 @@ describe("the page's metadata", () => {
 describe("the JSON-LD", () => {
   it("omits every fact that is not set", () => {
     const ld = governmentServicesJsonLd(GOVCON_COMPANY, "https://realtylt.com");
-    expect(ld).toEqual({
+    expect(ld).not.toHaveProperty("email");
+    expect(ld).not.toHaveProperty("telephone");
+    expect(governmentServicesJsonLd({ ...GOVCON_COMPANY, address: null, uei: null, cage: null }, "https://realtylt.com")).toEqual({
       "@context": "https://schema.org",
       "@type": "Organization",
       name: "REALTYLT LLC",

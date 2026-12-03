@@ -75,9 +75,9 @@ describe.each([
 describe("the capability statement", () => {
   it("leaves every unset fact's row off the page", () => {
     const dts = [...render().matchAll(/<dt[^>]*>([^<]*)<\/dt>/g)].map((m) => m[1]);
-    expect(dts).toEqual(["Legal name"]);
+    expect(dts).toEqual(["Legal name", "UEI", "CAGE code", "NAICS codes", "Registered in SAM.gov", "Address", "Point of contact"]);
     expect(render()).not.toContain("mailto:");
-    expect(render()).not.toContain("NAICS 5");
+    expect(render()).not.toContain("NAICS 562111");
   });
 
   it("shows every set fact, the mail link with its address as visible text", () => {
