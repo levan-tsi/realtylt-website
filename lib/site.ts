@@ -143,6 +143,9 @@ export const NAV = [
   { label: "Blog", href: "/blog" },
   // No AI item since 2026-11-20: the AI business moved to its own site, and the brief keeps
   // realtylt.com's nav and footer free of any link to it (lib/nav-no-ai-business.test.ts).
+  // REALTYLT LLC's government services page sits in the slot the AI item held, immediately before Connect
+  // (GovCon plan 2026-12-03, OD16; lib/nav-government.test.ts). A plain item, like its neighbours.
+  { label: "Government", href: "/government-services" },
   { label: "Connect", href: "/connect" },
 ] as const;
 

@@ -117,6 +117,16 @@ export function Footer() {
                 </li>
               ))}
             </ul>
+            {/* One quiet line under the grid, not a FOOTER_NAV item, so the grid keeps its even count
+                (GovCon plan 2026-12-03, OD17; lib/nav-government.test.ts). */}
+            <p className="mt-6 text-sm font-light">
+              <Link
+                href="/government-services"
+                className="inline-flex min-h-[24px] items-center text-stone transition-colors hover:text-ink"
+              >
+                Government services by REALTYLT LLC
+              </Link>
+            </p>
           </nav>
         </div>
       </div>
