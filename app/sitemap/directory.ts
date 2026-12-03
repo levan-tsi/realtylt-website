@@ -10,6 +10,7 @@ import { COUNTY_CONTENT } from "@/content/counties";
 import { BOROUGH_CONTENT } from "@/content/boroughs";
 import { getArticles } from "@/lib/blog";
 import { SITE } from "@/lib/site";
+import { GOVCON_PAGE_PATH, publishReady } from "@/lib/govcon-company";
 
 export interface DirectoryLink {
   label: string;
@@ -53,6 +54,10 @@ export async function getDirectory(): Promise<DirectorySection[]> {
     { label: "Reviews", href: "/reviews", note: "What clients say about working with us." },
     { label: "Blog", href: "/blog", note: "Guides and market notes, written for New York." },
     { label: "Connect", href: "/connect", note: "Reach Levan by phone, text, or the form." },
+    // Same rule as app/sitemap.ts: listed once REALTYLT LLC's capability facts are complete (GovCon Task 9.2).
+    ...(publishReady()
+      ? [{ label: "Government services", href: GOVCON_PAGE_PATH, note: "REALTYLT LLC's federal service contracts, for local businesses and contracting officers." }]
+      : []),
   ];
 
   const areas: DirectoryGroup[] = [

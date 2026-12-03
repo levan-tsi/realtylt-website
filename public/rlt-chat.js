@@ -1,6 +1,9 @@
 (function() {
   'use strict';
 
+  // REALTYLT LLC's government services page carries no real estate assistant (GovCon plan 2026-12-03, OD18).
+  if (location.pathname.indexOf('/government-services') === 0) return;
+
   // ============================================================
   // CONFIG - edit these
   // ============================================================

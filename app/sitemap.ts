@@ -6,6 +6,7 @@ import { FIXTURE_LISTINGS } from "@/lib/idx/fixture-data";
 import { isFixtureMode } from "@/lib/idx";
 import { listingPath } from "@/lib/idx/listing-url";
 import { SITE } from "@/lib/site";
+import { GOVCON_PAGE_PATH, publishReady } from "@/lib/govcon-company";
 
 // Regenerate hourly — harmless in fixture mode, honest once the live feed rotates.
 // (A CRM publish also revalidates /sitemap.xml through /api/revalidate.)
@@ -37,6 +38,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/sitemap`, priority: 0.3, changeFrequency: "weekly", lastModified: now },
     { url: `${base}/privacy-policy`, priority: 0.2, changeFrequency: "yearly", lastModified: now },
     { url: `${base}/dmca-terms`, priority: 0.2, changeFrequency: "yearly", lastModified: now },
+    // REALTYLT LLC's government services page (GovCon plan 2026-12-03, Task 9.2): listed only once its
+    // capability facts are complete. Until then the page is noindex, and a sitemap must not list a noindex page.
+    ...(publishReady()
+      ? [{ url: `${base}${GOVCON_PAGE_PATH}`, priority: 0.5, changeFrequency: "monthly" as const, lastModified: now }]
+      : []),
   ];
 
   const counties: MetadataRoute.Sitemap = [...COUNTY_CONTENT, ...BOROUGH_CONTENT].map((a) => ({
