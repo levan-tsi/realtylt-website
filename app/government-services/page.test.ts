@@ -68,7 +68,7 @@ describe.each([
 
   it("has at most six questions", () => {
     expect(FAQ.length).toBeLessThanOrEqual(6);
-    expect(html.match(/<details/g)).toHaveLength(FAQ.length);
+    expect(html.match(/<details data-faq/g)).toHaveLength(FAQ.length);
   });
 });
 

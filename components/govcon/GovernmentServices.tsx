@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { GOVCON_SERVICES, NAICS_NAMES, type GovconCompany } from "@/lib/govcon-company";
+import { CopyValue } from "./CopyValue";
 
 /** /government-services, REALTYLT LLC's page for its federal service contracts (GovCon plan 2026-12-03,
  * Task 9.2). A server component with no client code, so every word is in the HTML with scripting off.
@@ -21,11 +22,12 @@ export function longDate(iso: string): string | null {
   return `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}`;
 }
 
-const naicsLine = (code: string) => (NAICS_NAMES[code] ? `${code} ${NAICS_NAMES[code]}` : code);
+/** Identifiers (UEI, CAGE, NAICS) are set like the numbers on a form: fixed-width, tabular. */
+const MONO = "[font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace] tabular-nums tracking-[0.04em]";
 
 /** Underlined text link in the page's one accent (the moon, at night). 44px tall where it stands alone. */
 const LINK =
-  "py-2 underline decoration-line-strong decoration-1 underline-offset-[5px] transition-colors hover:decoration-ink";
+  "py-2 underline decoration-line-strong decoration-1 underline-offset-[5px] transition-colors hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 function Section({
   id,
@@ -62,6 +64,28 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** A real sequence: numbered, joined by one hairline. */
+function Steps({ items }: { items: ReactNode[] }) {
+  return (
+    <ol>
+      {items.map((step, i) => (
+        <li
+          key={i}
+          className="relative pb-7 pl-12 leading-relaxed text-ink-soft last:pb-0 before:absolute before:bottom-1 before:left-[15px] before:top-10 before:w-px before:bg-line last:before:hidden"
+        >
+          <span
+            aria-hidden
+            className={`absolute left-0 top-0 grid h-8 w-8 place-items-center rounded-full border border-line-strong bg-paper text-sm text-ink ${MONO}`}
+          >
+            {i + 1}
+          </span>
+          <span className="block pt-1">{step}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function GovernmentServices({ company: c }: { company: GovconCompany }) {
   const confirmed = new Set(c.naics);
   const active = c.samActiveUntil ? longDate(c.samActiveUntil) : null;
@@ -70,13 +94,87 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
       {c.email}
     </a>
   ) : null;
+  const mailDark = c.email ? (
+    <a
+      href={`mailto:${c.email}`}
+      className="break-words py-2 underline decoration-white/40 decoration-1 underline-offset-[5px] transition-colors hover:decoration-moon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moon"
+    >
+      {c.email}
+    </a>
+  ) : null;
+
+  // The codes we contract under come first; the rest of the SAM profile sits one click down.
+  const serviceCodes = c.naics.filter((n) => GOVCON_SERVICES.some((s) => s.naics === n));
+  const otherCodes = c.naics.filter((n) => !serviceCodes.includes(n));
+
+  const codeRow = (n: string) => (
+    <li key={n} className="grid grid-cols-[4.75rem_minmax(0,1fr)] gap-x-3 py-1">
+      <span className={`text-moon ${MONO}`}>{n}</span>
+      <span className="text-haze">{NAICS_NAMES[n] ?? ""}</span>
+    </li>
+  );
+
+  const glance = [
+    ...(c.uei ? [{ label: "UEI", value: c.uei }] : []),
+    ...(c.cage ? [{ label: "CAGE", value: c.cage }] : []),
+    ...(active ? [{ label: "SAM.gov registration active until", value: active, plain: true }] : []),
+  ];
 
   const facts: { label: string; value: ReactNode }[] = [
     { label: "Legal name", value: c.legalName },
-    ...(c.uei ? [{ label: "UEI", value: c.uei }] : []),
-    ...(c.cage ? [{ label: "CAGE code", value: c.cage }] : []),
+    ...(c.uei
+      ? [
+          {
+            label: "UEI",
+            value: (
+              <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <span className={`text-xl ${MONO}`}>{c.uei}</span>
+                <CopyValue value={c.uei} label="UEI" />
+              </span>
+            ),
+          },
+        ]
+      : []),
+    ...(c.cage
+      ? [
+          {
+            label: "CAGE code",
+            value: (
+              <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <span className={`text-xl ${MONO}`}>{c.cage}</span>
+                <CopyValue value={c.cage} label="CAGE code" />
+              </span>
+            ),
+          },
+        ]
+      : []),
     ...(c.naics.length
-      ? [{ label: "NAICS codes", value: <ul className="space-y-1">{c.naics.map((n) => <li key={n}>{naicsLine(n)}</li>)}</ul> }]
+      ? [
+          {
+            label: "NAICS codes",
+            value: (
+              <div>
+                {serviceCodes.length > 0 && (
+                  <>
+                    <p className="text-sm text-haze">Codes for the services we contract</p>
+                    <ul className="mt-2">{serviceCodes.map((n) => <li key={n} className="grid grid-cols-[4.75rem_minmax(0,1fr)] gap-x-3 py-1"><span className={MONO}>{n}</span><span>{NAICS_NAMES[n] ?? ""}</span></li>)}</ul>
+                  </>
+                )}
+                {otherCodes.length > 0 && (
+                  <details className="group mt-4 border-t border-white/10 pt-3">
+                    <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-3 text-haze transition-colors hover:text-moon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moon [&::-webkit-details-marker]:hidden">
+                      <span aria-hidden className="grid h-5 w-5 place-items-center text-lg leading-none transition-transform duration-300 group-open:rotate-45 motion-reduce:transition-none">
+                        +
+                      </span>
+                      {serviceCodes.length > 0 ? "Other codes on the registration" : "All codes on the registration"} ({otherCodes.length})
+                    </summary>
+                    <ul className="mt-2 text-sm md:columns-2 md:gap-x-8 [&>li]:break-inside-avoid">{otherCodes.map(codeRow)}</ul>
+                  </details>
+                )}
+              </div>
+            ),
+          },
+        ]
       : []),
     ...(c.smallUnder.length
       ? [{ label: "Small business under", value: `NAICS ${c.smallUnder.join(", ")}` }]
@@ -85,13 +183,16 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
     ...(c.pointOfContact
       ? [{ label: "Point of contact", value: [c.pointOfContact.name, c.pointOfContact.title].filter(Boolean).join(", ") }]
       : []),
-    ...(mail ? [{ label: "Email", value: mail }] : []),
+    ...(mailDark ? [{ label: "Email", value: mailDark }] : []),
     ...(c.phone
       ? [
           {
             label: "Phone",
             value: (
-              <a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`} className={`${LINK} text-ink`}>
+              <a
+                href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}
+                className="py-2 underline decoration-white/40 decoration-1 underline-offset-[5px] transition-colors hover:decoration-moon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moon"
+              >
                 {c.phone}
               </a>
             ),
@@ -116,9 +217,19 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
             small service contracts as the prime contractor and manage them from the first day to the last
             invoice.
           </p>
+          {glance.length > 0 && (
+            <ul aria-label="Registration at a glance" className="mt-10 flex max-w-[36rem] flex-wrap gap-x-10 gap-y-5 border-t border-line pt-6">
+              {glance.map((g) => (
+                <li key={g.label}>
+                  <span className="block text-sm text-stone">{g.label}</span>
+                  <span className={`mt-1 block text-ink ${"plain" in g ? "" : `text-lg ${MONO}`}`}>{g.value}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
-        <nav aria-label="On this page" className="rounded-2xl border border-line bg-card p-6 md:p-8">
+        <nav aria-label="On this page" className="rounded-2xl border border-line bg-mist p-6 md:p-8">
           <p className="t-title text-ink">Did we ask you for a price?</p>
           <p className="mt-2 leading-relaxed text-stone">
             You are in the right place. Start here, or go straight to the part you need.
@@ -132,7 +243,7 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
               <li key={href} className="border-b border-line">
                 <a
                   href={href}
-                  className="flex min-h-[48px] items-center py-2 text-ink-soft transition-colors hover:text-ink"
+                  className="flex min-h-[48px] items-center py-2 text-ink-soft transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 >
                   {label}
                 </a>
@@ -148,56 +259,51 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
         intro={<p>Most people reach this page from our email or after a call. This is what that request is, and what it is not.</p>}
       >
         <div className="space-y-10">
-        <Block title="Why you heard from us">
-          <p>
-            A federal agency has published a notice for a service your business offers, in or near your area. We
-            found your business through public business directories and asked whether you would price the work.
-          </p>
-        </Block>
+          <Block title="Why you heard from us">
+            <p>
+              A federal agency has published a notice for a service your business offers, in or near your area. We
+              found your business through public business directories and asked whether you would price the work.
+            </p>
+          </Block>
 
-        <Block title="What we ask for">
-          <p>
-            We email you the scope, the place, the dates and the deadline, and ask for your price in writing, by
-            email. Sending a price costs nothing and commits you to nothing. A phone call never commits anyone.
-          </p>
-        </Block>
+          <Block title="What we ask for">
+            <p>
+              We email you the scope, the place, the dates and the deadline, and ask for your price in writing, by
+              email. Sending a price costs nothing and commits you to nothing. A phone call never commits anyone.
+            </p>
+          </Block>
 
-        <Block title="What happens next">
-          <ol className="mt-1 space-y-0">
-            {[
-              "You reply by email with your written price, and any questions you have about the scope.",
-              "We compare the written prices we receive and submit our own bid to the agency.",
-              "If the agency awards us the contract with your price, we sign a written subcontract with you before any work starts.",
-              "You do the work. We manage the contract: we schedule, check the work against the scope, report to the agency and invoice it.",
-            ].map((step, i) => (
-              <li key={i} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 border-t border-line py-4 first:border-t-0 first:pt-1">
-                <span aria-hidden className="pt-px text-stone">
-                  {i + 1}
-                </span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="text-stone">
-            Not every bid wins, and we may not choose your price. We never show your price to another business.
-          </p>
-        </Block>
+          <Block title="What happens next">
+            <div className="pt-2">
+              <Steps
+                items={[
+                  "You reply by email with your written price, and any questions you have about the scope.",
+                  "We compare the written prices we receive and submit our own bid to the agency.",
+                  "If the agency awards us the contract with your price, we sign a written subcontract with you before any work starts.",
+                  "You do the work. We manage the contract: we schedule, check the work against the scope, report to the agency and invoice it.",
+                ]}
+              />
+            </div>
+            <p className="pt-2 text-stone">
+              Not every bid wins, and we may not choose your price. We never show your price to another business.
+            </p>
+          </Block>
 
-        <Block title="How you are paid">
-          <p>{c.subPaymentTerms ?? "Payment terms are written into each subcontract before any work starts."}</p>
-        </Block>
+          <Block title="How you are paid">
+            <p>{c.subPaymentTerms ?? "Payment terms are written into each subcontract before any work starts."}</p>
+          </Block>
 
-        <div className="rounded-2xl border border-line-strong p-6 md:p-7">
-          <h3 className="t-title text-ink">What we never ask for</h3>
-          <p className="mt-3 leading-relaxed text-ink-soft">
-            We never ask you for money, a fee, or your bank details to receive a request or to send us a price.
-            If someone using our name asks you to pay anything, do not pay. Write to us instead.
-          </p>
-        </div>
+          <div className="rounded-2xl border border-line-strong bg-mist p-6 md:p-7">
+            <h3 className="t-title text-ink">What we never ask for</h3>
+            <p className="mt-3 leading-relaxed text-ink-soft">
+              We never ask you for money, a fee, or your bank details to receive a request or to send us a price.
+              If someone using our name asks you to pay anything, do not pay. Write to us instead.
+            </p>
+          </div>
 
-        <Block title="How to stop hearing from us">
-          <p>Reply &ldquo;unsubscribe&rdquo; to any of our emails, or use the unsubscribe link at the bottom of it, and we stop.</p>
-        </Block>
+          <Block title="How to stop hearing from us">
+            <p>Reply &ldquo;unsubscribe&rdquo; to any of our emails, or use the unsubscribe link at the bottom of it, and we stop.</p>
+          </Block>
         </div>
       </Section>
 
@@ -217,7 +323,7 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
           {GOVCON_SERVICES.map((s) => (
             <li key={s.name} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-line py-4 text-ink-soft">
               <span>{s.name}</span>
-              {confirmed.has(s.naics) && <span className="text-sm text-stone">NAICS {s.naics}</span>}
+              {confirmed.has(s.naics) && <span className={`text-sm text-stone ${MONO}`}>NAICS {s.naics}</span>}
             </li>
           ))}
         </ul>
@@ -228,8 +334,8 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
         title="How to check who we are"
         intro={<p>You should not have to take our word for it. Our registration is listed in SAM.gov&rsquo;s public search.</p>}
       >
-        <ol>
-          {[
+        <Steps
+          items={[
             <>
               Open{" "}
               <a href="https://sam.gov/search/?index=ei" target="_blank" rel="noopener noreferrer" className={`${LINK} text-ink`}>
@@ -239,30 +345,23 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
             </>,
             <>
               Search for {c.legalName}
-              {c.uei ? <>, or for our UEI, {c.uei}</> : null}.
+              {c.uei ? <>, or for our UEI, <span className={`text-ink ${MONO}`}>{c.uei}</span></> : null}.
             </>,
             <>Check that the name matches what we sent you.</>,
-          ].map((step, i) => (
-            <li key={i} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 border-t border-line py-4 leading-relaxed text-ink-soft first:border-t-0 first:pt-0">
-              <span aria-hidden className="pt-px text-stone">
-                {i + 1}
-              </span>
-              <span>{step}</span>
-            </li>
-          ))}
-        </ol>
-        {mail && <p className="mt-6 leading-relaxed text-ink-soft">Our requests for a price come from {mail}.</p>}
+          ]}
+        />
+        {mail && <p className="mt-8 leading-relaxed text-ink-soft">Our requests for a price come from {mail}.</p>}
       </Section>
 
       <section id="capability" aria-labelledby="capability-heading" className="scroll-mt-24 border-t border-line">
         <div className="mx-auto max-w-[1250px] px-4 py-16 md:py-24 lg:px-8">
-          <div className="mx-auto max-w-[56rem] rounded-3xl border border-line bg-card shadow-edge">
-            <div className="border-b border-line px-6 py-7 md:px-10 md:py-9">
-              <p className="t-eyebrow text-stone">For contracting officers</p>
-              <h2 id="capability-heading" className="t-h3 mt-2 text-ink">
+          <div className="mx-auto max-w-[56rem] overflow-hidden rounded-3xl border border-white/10 bg-night-raise text-moon shadow-edge">
+            <div className="border-b border-white/10 px-6 py-7 md:px-10 md:py-9">
+              <p className="t-eyebrow text-haze">For contracting officers</p>
+              <h2 id="capability-heading" className="t-h3 mt-2 text-moon">
                 Capability statement
               </h2>
-              <p className="mt-3 max-w-[34rem] leading-relaxed text-stone [text-wrap:pretty]">
+              <p className="mt-3 max-w-[34rem] leading-relaxed text-haze [text-wrap:pretty]">
                 Prime contractor for federal service contracts. The work is performed by local subcontractors under
                 our management.
               </p>
@@ -271,10 +370,10 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
               {facts.map((f) => (
                 <div
                   key={f.label}
-                  className="grid gap-1 border-b border-line py-4 last:border-b-0 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 md:py-5"
+                  className="grid gap-1 border-b border-white/10 py-5 last:border-b-0 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-8 md:py-6"
                 >
-                  <dt className="text-sm text-stone sm:pt-0.5">{f.label}</dt>
-                  <dd className="min-w-0 break-words text-ink">{f.value}</dd>
+                  <dt className="text-sm text-haze sm:pt-1">{f.label}</dt>
+                  <dd className="min-w-0 break-words text-moon">{f.value}</dd>
                 </div>
               ))}
             </dl>
@@ -285,8 +384,8 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
       <Section id="questions" title="Questions businesses ask us">
         <div className="border-t border-line">
           {FAQ.map((f, i) => (
-            <details key={f.q} open={i === 0} className="group border-b border-line">
-              <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-6 py-4 text-ink transition-colors hover:text-ink-soft [&::-webkit-details-marker]:hidden">
+            <details key={f.q} data-faq open={i === 0} className="group border-b border-line">
+              <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-6 py-4 text-ink transition-colors hover:text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink [&::-webkit-details-marker]:hidden">
                 <h3 className="text-lg font-semibold leading-snug [text-wrap:pretty]">{f.q}</h3>
                 <span aria-hidden className="grid h-6 w-6 shrink-0 place-items-center text-2xl font-light leading-none text-stone transition-transform duration-300 group-open:rotate-45 motion-reduce:transition-none">
                   +
