@@ -120,6 +120,24 @@ describe("the capability statement", () => {
   });
 });
 
+describe("the contact block", () => {
+  it("shows email, phone, UEI, CAGE and the SAM.gov status, with links, and no street or ZIP", () => {
+    const html = render();
+    const t = textOf(html);
+    expect(html).toContain('href="mailto:govcon@realtylt.com"');
+    expect(html).toContain('href="tel:+18454488947"');
+    expect(t).toContain("(845) 448-8947");
+    expect(t).toContain("NNWNUATUKZN1");
+    expect(t).toContain("9RYT7");
+    expect(t).toContain("Registered in SAM.gov, active until July 15, 2027");
+    expect(html).not.toMatch(/hooker|12601|<address|streetAddress|PostalAddress/i);
+  });
+
+  it("invents no promise, number or past performance", () => {
+    expect(textOf(render())).not.toMatch(/within \d+|hours|past performance|years of experience|certified|guarantee/i);
+  });
+});
+
 describe("the page's source", () => {
   it("is a server component built from the one config", () => {
     const page = read("app/government-services/page.tsx");

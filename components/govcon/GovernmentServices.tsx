@@ -120,6 +120,20 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
     ...(active ? [{ label: "SAM.gov registration active until", value: active, plain: true }] : []),
   ];
 
+  const lightLink =
+    "break-all py-2 text-lg underline decoration-line-strong decoration-1 underline-offset-[5px] transition-colors hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+  const contactRows: { label: string; value: ReactNode; copy?: string }[] = [
+    ...(c.email
+      ? [{ label: "Email", copy: c.email, value: <a href={`mailto:${c.email}`} className={lightLink}>{c.email}</a> }]
+      : []),
+    ...(c.phone
+      ? [{ label: "Phone", copy: formatPhone(c.phone), value: <a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`} className={`${lightLink} ${MONO}`}>{formatPhone(c.phone)}</a> }]
+      : []),
+    ...(c.uei ? [{ label: "UEI", copy: c.uei, value: <span className={`text-lg ${MONO}`}>{c.uei}</span> }] : []),
+    ...(c.cage ? [{ label: "CAGE code", copy: c.cage, value: <span className={`text-lg ${MONO}`}>{c.cage}</span> }] : []),
+    ...(active ? [{ label: "SAM.gov", value: <span>Registered in SAM.gov, active until {active}</span> }] : []),
+  ];
+
   const facts: { label: string; value: ReactNode }[] = [
     { label: "Legal name", value: c.legalName },
     ...(c.uei
@@ -397,15 +411,31 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
         </div>
       </Section>
 
-      <section id="contact" aria-labelledby="contact-heading" className="border-t border-line">
-        <div className="mx-auto max-w-[1250px] px-4 py-16 md:py-24 lg:px-8">
-          <h2 id="contact-heading" className="t-h2 max-w-[22ch] text-ink [text-wrap:balance]">
-            Contracting officers and local businesses: email us.
-          </h2>
-          <p className="t-lead mt-6 max-w-[44rem] text-ink-soft">
-            {mail ? <>Write to {mail}, or reply to the email we sent you.</> : <>Reply to the email we sent you, and it reaches us.</>}
-          </p>
-          <p className="mt-16 max-w-[40rem] border-t border-line pt-6 text-sm leading-relaxed text-stone">
+      <section id="contact" aria-labelledby="contact-heading" className="scroll-mt-24 border-t border-line">
+        <div className="mx-auto grid max-w-[1250px] gap-10 px-4 py-16 md:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20 lg:px-8">
+          <div>
+            <p className="t-eyebrow text-stone">For contracting officers</p>
+            <h2 id="contact-heading" className="t-h2 mt-3 max-w-[16ch] text-ink [text-wrap:balance]">
+              Contracting officers and local businesses: write or call.
+            </h2>
+            <p className="t-lead mt-6 max-w-[30rem] text-ink-soft">
+              {c.email ? <>Email is the fastest way to reach us. You can also reply to the email we sent you.</> : <>Reply to the email we sent you, and it reaches us.</>}
+            </p>
+          </div>
+          {contactRows.length > 0 && (
+            <ul aria-label="Contact and registration" className="min-w-0 max-w-[40rem] overflow-hidden rounded-3xl border border-line-strong bg-mist">
+              {contactRows.map((r) => (
+                <li key={r.label} className="grid gap-1 border-b border-line px-6 py-5 last:border-b-0 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:items-center sm:gap-6 md:px-8">
+                  <span className="text-sm text-stone">{r.label}</span>
+                  <span className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 text-ink">
+                    {r.value}
+                    {r.copy && <CopyValue value={r.copy} label={r.label} tone="light" />}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="max-w-[40rem] border-t border-line pt-6 text-sm leading-relaxed text-stone lg:col-span-2">
             Government services are provided by REALTYLT LLC and are separate from the real estate services on the
             rest of this site.
           </p>
