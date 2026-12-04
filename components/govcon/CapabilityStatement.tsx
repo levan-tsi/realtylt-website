@@ -32,7 +32,7 @@ export function CapabilityStatement({ company: c }: { company: GovconCompany }) 
   ];
 
   return (
-    <div data-capability-statement className="min-h-screen bg-[#17171a] px-4 py-10 print:min-h-0 print:bg-white print:p-0">
+    <div data-capability-statement className="min-h-screen bg-sheet-desk px-4 py-10 print:min-h-0 print:bg-white print:p-0">
       {/* The site's own header, footer and chat are not part of the sheet, on screen or on paper. */}
       <style>{`
         header,footer,.rlt-bubble,.rlt-panel,body>a[href="#main"]{display:none!important}
@@ -46,14 +46,14 @@ export function CapabilityStatement({ company: c }: { company: GovconCompany }) 
       >
         <div className="border-b-2 border-black pb-[0.18in]">
           <h1 className="text-[30pt] font-bold leading-none tracking-[-0.025em]">{c.legalName}</h1>
-          <p className="mt-[0.09in] text-[11.5pt] tracking-[-0.005em] text-[#333]">Capability statement</p>
+          <p className="mt-[0.09in] text-[11.5pt] tracking-[-0.005em] text-sheet-ink-soft">Capability statement</p>
         </div>
 
         {strip.length > 0 && (
           <ul className="mt-[0.28in] grid grid-cols-[1fr_1fr_1.5fr] border-y border-black">
             {strip.map(([k, v, mono], i) => (
-              <li key={k} className={`py-[0.12in] ${i > 0 ? "border-l border-[#bbb] pl-[0.2in]" : ""}`}>
-                <span className="block text-[7.5pt] uppercase tracking-[0.12em] text-[#555]">{k}</span>
+              <li key={k} className={`py-[0.12in] ${i > 0 ? "border-l border-sheet-line pl-[0.2in]" : ""}`}>
+                <span className="block text-[7.5pt] uppercase tracking-[0.12em] text-sheet-stone">{k}</span>
                 <span className={`mt-[0.03in] block font-bold ${mono ? `text-[13pt] tracking-[0.05em] ${MONO}` : "text-[11pt]"}`}>{v}</span>
               </li>
             ))}
@@ -77,7 +77,7 @@ export function CapabilityStatement({ company: c }: { company: GovconCompany }) 
               </li>
             ))}
           </ul>
-          <p className="mt-[0.08in] text-[#555]">Services only. We do not supply goods.</p>
+          <p className="mt-[0.08in] text-sheet-stone">Services only. We do not supply goods.</p>
         </section>
 
         <section className="mt-[0.34in]">
@@ -94,7 +94,7 @@ export function CapabilityStatement({ company: c }: { company: GovconCompany }) 
             <H>Service NAICS codes on the SAM.gov registration</H>
             <ul>
               {codes.map((n) => (
-                <li key={n} className="grid grid-cols-[0.8in_minmax(0,1fr)] border-b border-[#ddd] py-[0.05in] last:border-b-0">
+                <li key={n} className="grid grid-cols-[0.8in_minmax(0,1fr)] border-b border-sheet-hair py-[0.05in] last:border-b-0">
                   <span className={`font-bold ${MONO}`}>{n}</span>
                   <span>{NAICS_NAMES[n] ?? ""}</span>
                 </li>
@@ -108,13 +108,13 @@ export function CapabilityStatement({ company: c }: { company: GovconCompany }) 
           <ul className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-[0.4in] gap-y-[0.04in]">
             {contact.map(([k, v]) => (
               <li key={k} className="grid grid-cols-[1.05in_minmax(0,1fr)] items-baseline">
-                <span className="text-[8.5pt] uppercase tracking-[0.1em] text-[#555]">{k}</span>
+                <span className="text-[8.5pt] uppercase tracking-[0.1em] text-sheet-stone">{k}</span>
                 <span className="break-words font-bold">{v}</span>
               </li>
             ))}
           </ul>
           {/* Filled in by scripts/build-capability-pdf.mjs when it prints the sheet, so a reader of the PDF knows its age. */}
-          <p data-asof className="mt-[0.14in] text-[8pt] text-[#555]" />
+          <p data-asof className="mt-[0.14in] text-[8pt] text-sheet-stone" />
         </section>
       </article>
     </div>

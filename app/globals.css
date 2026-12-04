@@ -60,6 +60,14 @@
      holes under the lifted greys. */
   --color-night-sink: #0e0f12;
   --color-night-raise: #1b1d21;
+  /* The one-page capability statement (/government-services/capability-statement) is a white paper sheet on
+     screen AND in print, so it cannot use the night/day tokens, which switch. These fixed values are its own:
+     the dark desk around the sheet, the grey text, the two hairline greys. */
+  --color-sheet-desk: #17171a;
+  --color-sheet-ink-soft: #333333;
+  --color-sheet-stone: #555555;
+  --color-sheet-line: #bbbbbb;
+  --color-sheet-hair: #dddddd;
   --color-moon: #f2f2ee;
   --color-haze: #9b9b96;
   --color-window: #f6c781;
