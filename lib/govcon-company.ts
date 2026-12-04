@@ -64,6 +64,12 @@ export const GOVCON_SERVICES: readonly { name: string; naics: string }[] = [
   { name: "Training courses", naics: "611430" },
 ];
 
+/** The registration's codes that are for the services we contract (the page shows these first, the rest collapsed;
+ * the capability statement shows only these). One split, used by both. */
+export function serviceNaics(c: GovconCompany = GOVCON_COMPANY): string[] {
+  return c.naics.filter((n) => GOVCON_SERVICES.some((s) => s.naics === n));
+}
+
 /** NAICS titles for the capability statement, in plain words. A code with no entry prints alone. */
 export const NAICS_NAMES: Readonly<Record<string, string>> = {
   "561720": "Janitorial services",

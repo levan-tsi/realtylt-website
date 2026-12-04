@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CapabilityStatement } from "@/components/govcon/CapabilityStatement";
 import { GovernmentServices } from "@/components/govcon/GovernmentServices";
-import { CAPABILITY_PDF_PATH, GOVCON_COMPANY, GOVCON_SERVICES } from "@/lib/govcon-company";
+import { CAPABILITY_PDF_PATH, GOVCON_COMPANY, GOVCON_SERVICES, serviceNaics } from "@/lib/govcon-company";
 import { metadata } from "./page";
 
 /** The one-page capability statement (GovCon plan 2026-12-03, Task 9.2): its content, that it stays out of search,
@@ -16,8 +16,24 @@ const html = renderToStaticMarkup(createElement(CapabilityStatement, { company: 
 describe("the capability statement sheet", () => {
   it("carries the name, UEI, CAGE, services, NAICS codes, email, phone and region", () => {
     const t = text(html);
-    for (const v of ["REALTYLT LLC", "NNWNUATUKZN1", "9RYT7", "govcon@realtylt.com", "(845) 448-8947", "Hudson Valley, New York", "561720", "Janitorial services"]) expect(t).toContain(v);
+    for (const v of ["REALTYLT LLC", "NNWNUATUKZN1", "9RYT7", "govcon@realtylt.com", "(845) 448-8947", "Hudson Valley, New York", "561720", "Janitorial services", "Service NAICS codes on the SAM.gov registration"]) expect(t).toContain(v);
     for (const s of GOVCON_SERVICES) expect(t).toContain(s.name);
+  });
+
+  it("lists only the service codes: no construction or manufacturing code beside \"services only\"", () => {
+    const t = text(html);
+    expect(serviceNaics(GOVCON_COMPANY)).toEqual(["561710", "561720"]);
+    for (const n of GOVCON_COMPANY.naics) expect(t.includes(n), n).toBe(serviceNaics(GOVCON_COMPANY).includes(n));
+    expect(t).not.toMatch(/construction|manufacturing|plastics|textile/i);
+  });
+
+  it("claims no set-aside, certification or past performance (the PDF is printed from this markup; the script checks the same words)", () => {
+    expect(text(html)).not.toMatch(/8\(a\)|hubzone|woman-owned|veteran|past performance/i);
+    expect(fs.readFileSync(path.resolve(__dirname, "..", "..", "..", "scripts", "build-capability-pdf.mjs"), "utf8")).toContain("hubzone|woman-owned|veteran|past performance");
+  });
+
+  it("leaves room for the build-time As of line", () => {
+    expect(html).toContain("data-asof");
   });
 
   it("has no street address, ZIP, address block or claim of past performance or certification", () => {

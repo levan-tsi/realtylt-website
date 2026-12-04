@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CAPABILITY_PAGE_PATH, CAPABILITY_PDF_PATH, formatPhone, GOVCON_SERVICES, NAICS_NAMES, type GovconCompany } from "@/lib/govcon-company";
+import { CAPABILITY_PAGE_PATH, CAPABILITY_PDF_PATH, formatPhone, GOVCON_SERVICES, serviceNaics, NAICS_NAMES, type GovconCompany } from "@/lib/govcon-company";
 import { CopyValue } from "./CopyValue";
 
 /** /government-services, REALTYLT LLC's page for its federal service contracts (GovCon plan 2026-12-03,
@@ -104,7 +104,7 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
   ) : null;
 
   // The codes we contract under come first; the rest of the SAM profile sits one click down.
-  const serviceCodes = c.naics.filter((n) => GOVCON_SERVICES.some((s) => s.naics === n));
+  const serviceCodes = serviceNaics(c);
   const otherCodes = c.naics.filter((n) => !serviceCodes.includes(n));
 
   const codeRow = (n: string) => (

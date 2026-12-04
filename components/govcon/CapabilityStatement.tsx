@@ -1,4 +1,4 @@
-import { formatPhone, GOVCON_REGION, GOVCON_SERVICES, NAICS_NAMES, type GovconCompany } from "@/lib/govcon-company";
+import { formatPhone, GOVCON_REGION, GOVCON_SERVICES, NAICS_NAMES, serviceNaics, type GovconCompany } from "@/lib/govcon-company";
 import { longDate } from "./GovernmentServices";
 
 /** The one-page capability statement for contracting officers (GovCon plan 2026-12-03, Task 9.2). One US-Letter
@@ -18,10 +18,12 @@ export function CapabilityStatement({ company: c }: { company: GovconCompany }) 
   const active = c.samActiveUntil ? longDate(c.samActiveUntil) : null;
   const small = c.smallUnder.length ? `NAICS ${c.smallUnder.join(", ")}` : null;
   const poc = c.pointOfContact ? [c.pointOfContact.name, c.pointOfContact.title].filter(Boolean).join(", ") : null;
-  const ids = [
-    ...(c.uei ? [["UEI", c.uei]] : []),
-    ...(c.cage ? [["CAGE", c.cage]] : []),
-  ];
+  const codes = serviceNaics(c);
+  const strip = [
+    ...(c.uei ? [["UEI", c.uei, true]] : []),
+    ...(c.cage ? [["CAGE code", c.cage, true]] : []),
+    ...(active ? [["SAM.gov registration", `Active until ${active}`, false]] : []),
+  ] as [string, string, boolean][];
   const contact = [
     ...(poc ? [["Point of contact", poc]] : []),
     ...(c.email ? [["Email", c.email]] : []),
@@ -34,6 +36,7 @@ export function CapabilityStatement({ company: c }: { company: GovconCompany }) 
       {/* The site's own header, footer and chat are not part of the sheet, on screen or on paper. */}
       <style>{`
         header,footer,.rlt-bubble,.rlt-panel,body>a[href="#main"]{display:none!important}
+        [data-asof]:empty{display:none}
         @page{size:8.5in 11in;margin:0}
         @media print{html,body{background:#fff!important}main{margin:0!important}}
       `}</style>
@@ -41,32 +44,31 @@ export function CapabilityStatement({ company: c }: { company: GovconCompany }) 
         aria-label="Capability statement"
         className="mx-auto box-border flex h-[11in] w-[8.5in] max-w-full flex-col overflow-hidden bg-white px-[0.7in] pb-[0.55in] pt-[0.6in] text-[10.5pt] leading-[1.5] text-black shadow-lift print:max-w-none print:shadow-none"
       >
-        <div className="flex items-end justify-between gap-6 border-b-2 border-black pb-[0.16in]">
-          <div>
-            <h1 className="text-[27pt] font-bold leading-none tracking-[-0.025em]">{c.legalName}</h1>
-            <p className="mt-[0.08in] text-[11pt] tracking-[-0.005em] text-[#333]">Capability statement</p>
-          </div>
-          {ids.length > 0 && (
-            <ul className="text-right">
-              {ids.map(([k, v]) => (
-                <li key={k} className="text-[8pt] text-[#555]">
-                  {k} <span className={`ml-1 text-[11pt] font-bold tracking-[0.05em] text-black ${MONO}`}>{v}</span>
-                </li>
-              ))}
-            </ul>
-          )}
+        <div className="border-b-2 border-black pb-[0.18in]">
+          <h1 className="text-[30pt] font-bold leading-none tracking-[-0.025em]">{c.legalName}</h1>
+          <p className="mt-[0.09in] text-[11.5pt] tracking-[-0.005em] text-[#333]">Capability statement</p>
         </div>
 
-        <section className="mt-[0.3in]">
+        {strip.length > 0 && (
+          <ul className="mt-[0.28in] grid grid-cols-[1fr_1fr_1.5fr] border-y border-black">
+            {strip.map(([k, v, mono], i) => (
+              <li key={k} className={`py-[0.12in] ${i > 0 ? "border-l border-[#bbb] pl-[0.2in]" : ""}`}>
+                <span className="block text-[7.5pt] uppercase tracking-[0.12em] text-[#555]">{k}</span>
+                <span className={`mt-[0.03in] block font-bold ${mono ? `text-[13pt] tracking-[0.05em] ${MONO}` : "text-[11pt]"}`}>{v}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <section className="mt-[0.34in]">
           <H>Who we are</H>
           <p className="max-w-[6.2in]">
             {c.legalName} is a New York company registered to do business with the federal government. We bid on small
             service contracts as the prime contractor and manage each one from the first day to the last invoice.
-            {active ? ` Registered in SAM.gov, active until ${active}.` : ""}
           </p>
         </section>
 
-        <section className="mt-[0.3in]">
+        <section className="mt-[0.34in]">
           <H>Core competencies</H>
           <ul className="columns-2 gap-x-[0.4in]">
             {GOVCON_SERVICES.map((s) => (
@@ -75,10 +77,10 @@ export function CapabilityStatement({ company: c }: { company: GovconCompany }) 
               </li>
             ))}
           </ul>
-          <p className="mt-[0.06in] text-[#555]">Services only. We do not supply goods.</p>
+          <p className="mt-[0.08in] text-[#555]">Services only. We do not supply goods.</p>
         </section>
 
-        <section className="mt-[0.3in]">
+        <section className="mt-[0.34in]">
           <H>How we work</H>
           <p className="max-w-[6.4in]">
             We are the government&rsquo;s single point of contact. We schedule the work, check it against the scope,
@@ -87,23 +89,23 @@ export function CapabilityStatement({ company: c }: { company: GovconCompany }) 
           </p>
         </section>
 
-        {c.naics.length > 0 && (
-          <section className="mt-[0.3in]">
-            <H>NAICS codes on the SAM.gov registration</H>
-            <ul className="columns-2 gap-x-[0.35in] text-[8.5pt] leading-[1.5]">
-              {c.naics.map((n) => (
-                <li key={n} className="grid grid-cols-[0.5in_minmax(0,1fr)] break-inside-avoid">
+        {codes.length > 0 && (
+          <section className="mt-[0.34in]">
+            <H>Service NAICS codes on the SAM.gov registration</H>
+            <ul>
+              {codes.map((n) => (
+                <li key={n} className="grid grid-cols-[0.8in_minmax(0,1fr)] border-b border-[#ddd] py-[0.05in] last:border-b-0">
                   <span className={`font-bold ${MONO}`}>{n}</span>
-                  <span className="text-[#333]">{NAICS_NAMES[n] ?? ""}</span>
+                  <span>{NAICS_NAMES[n] ?? ""}</span>
                 </li>
               ))}
             </ul>
-            {small && <p className="mt-[0.05in] text-[8pt]">Small business under {small}.</p>}
+            {small && <p className="mt-[0.05in] text-[8.5pt]">Small business under {small}.</p>}
           </section>
         )}
 
-        <section className="mt-auto border-t-2 border-black pt-[0.14in]">
-          <ul className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-[0.4in] gap-y-[0.03in]">
+        <section className="mt-auto border-t-2 border-black pt-[0.16in]">
+          <ul className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-[0.4in] gap-y-[0.04in]">
             {contact.map(([k, v]) => (
               <li key={k} className="grid grid-cols-[1.05in_minmax(0,1fr)] items-baseline">
                 <span className="text-[8.5pt] uppercase tracking-[0.1em] text-[#555]">{k}</span>
@@ -111,6 +113,8 @@ export function CapabilityStatement({ company: c }: { company: GovconCompany }) 
               </li>
             ))}
           </ul>
+          {/* Filled in by scripts/build-capability-pdf.mjs when it prints the sheet, so a reader of the PDF knows its age. */}
+          <p data-asof className="mt-[0.14in] text-[8pt] text-[#555]" />
         </section>
       </article>
     </div>
