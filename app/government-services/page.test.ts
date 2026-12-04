@@ -153,6 +153,8 @@ describe("the page's source", () => {
     expect(og).toContain('from "next/og"');
     expect(og).toContain("REALTYLT LLC");
     expect(og).not.toMatch(/RealtyLT|og-realtylt|logo/);
+    expect(og).toContain("width: 1200, height: 630");
+    expect(og).not.toMatch(/hooker|12601|street|address|zip/i);
   });
 });
 
