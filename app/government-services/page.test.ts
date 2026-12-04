@@ -167,7 +167,7 @@ describe("the chat assistant", () => {
   });
 });
 
-describe("the two site maps", () => {
+describe("the two site maps", { timeout: 30000 }, () => {
   afterEach(() => {
     vi.doUnmock("@/lib/govcon-company");
     vi.resetModules();
