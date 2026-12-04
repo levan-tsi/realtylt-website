@@ -139,7 +139,7 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
       <a
         href={CAPABILITY_PDF_PATH}
         download
-        className={`inline-flex min-h-[48px] items-center gap-3 rounded-xl border px-5 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+        className={`inline-flex min-h-[48px] w-full items-center justify-center rounded-xl border px-5 py-3 text-center text-base font-semibold sm:w-auto transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
           dark
             ? "border-moon bg-moon text-night hover:bg-white focus-visible:outline-moon"
             : "border-ink bg-ink text-paper hover:bg-ink-soft focus-visible:outline-ink"
@@ -438,15 +438,15 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
         <div className="mx-auto grid max-w-[1250px] gap-10 px-4 py-16 md:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20 lg:px-8">
           <div>
             <p className="t-eyebrow text-stone">For contracting officers</p>
-            <h2 id="contact-heading" className="t-h2 mt-3 max-w-[16ch] text-ink [text-wrap:balance]">
-              Contracting officers and local businesses: write or call.
+            <h2 id="contact-heading" className="t-h2 mt-3 max-w-[14ch] text-ink [text-wrap:balance]">
+              Contracting officers: write or call.
             </h2>
             <p className="t-lead mt-6 max-w-[30rem] text-ink-soft">
               {c.email ? <>Email is the fastest way to reach us. You can also reply to the email we sent you.</> : <>Reply to the email we sent you, and it reaches us.</>}
             </p>
           </div>
           {contactRows.length > 0 && (
-            <ul aria-label="Contact and registration" className="min-w-0 max-w-[40rem] overflow-hidden rounded-3xl border border-line-strong bg-mist">
+            <ul aria-label="Contact and registration" className="min-w-0 max-w-[40rem] overflow-hidden rounded-3xl border border-line-strong bg-mist lg:self-start">
               {contactRows.map((r) => (
                 <li key={r.label} className="grid gap-1 border-b border-line px-6 py-5 last:border-b-0 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:items-center sm:gap-6 md:px-8">
                   <span className="text-sm text-stone">{r.label}</span>
