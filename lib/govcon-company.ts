@@ -46,6 +46,9 @@ export const GOVCON_COMPANY: GovconCompany = {
 };
 
 export const GOVCON_PAGE_PATH = "/government-services";
+/** The printable one-page capability statement, and the PDF printed from it (scripts/build-capability-pdf.mjs). */
+export const CAPABILITY_PAGE_PATH = "/government-services/capability-statement";
+export const CAPABILITY_PDF_PATH = "/downloads/REALTYLT-LLC-capability-statement.pdf";
 
 /** The kinds of service contract REALTYLT LLC pursues, in plain words (the ranking in
  * govcon/NAICS-RESEARCH.md, section 3). Services, never supplies. `naics` is the candidate code; the page

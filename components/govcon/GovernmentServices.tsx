@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { formatPhone, GOVCON_SERVICES, NAICS_NAMES, type GovconCompany } from "@/lib/govcon-company";
+import { CAPABILITY_PAGE_PATH, CAPABILITY_PDF_PATH, formatPhone, GOVCON_SERVICES, NAICS_NAMES, type GovconCompany } from "@/lib/govcon-company";
 import { CopyValue } from "./CopyValue";
 
 /** /government-services, REALTYLT LLC's page for its federal service contracts (GovCon plan 2026-12-03,
@@ -133,6 +133,28 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
     ...(c.cage ? [{ label: "CAGE code", copy: c.cage, value: <span className={`text-lg ${MONO}`}>{c.cage}</span> }] : []),
     ...(active ? [{ label: "SAM.gov", value: <span>Registered in SAM.gov, active until {active}</span> }] : []),
   ];
+
+  const downloadBtn = (dark: boolean) => (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <a
+        href={CAPABILITY_PDF_PATH}
+        download
+        className={`inline-flex min-h-[48px] items-center gap-3 rounded-xl border px-5 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+          dark
+            ? "border-moon bg-moon text-night hover:bg-white focus-visible:outline-moon"
+            : "border-ink bg-ink text-paper hover:bg-ink-soft focus-visible:outline-ink"
+        }`}
+      >
+        Download capability statement (PDF)
+      </a>
+      <a
+        href={CAPABILITY_PAGE_PATH}
+        className={`${dark ? "text-haze hover:text-moon focus-visible:outline-moon" : "text-stone hover:text-ink focus-visible:outline-ink"} py-2 text-sm underline underline-offset-[5px] focus-visible:outline-2 focus-visible:outline-offset-2`}
+      >
+        View the printable page
+      </a>
+    </div>
+  );
 
   const facts: { label: string; value: ReactNode }[] = [
     { label: "Legal name", value: c.legalName },
@@ -379,6 +401,7 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
                 Prime contractor for federal service contracts. The work is performed by local subcontractors under
                 our management.
               </p>
+              <div className="mt-6">{downloadBtn(true)}</div>
             </div>
             <dl className="px-6 md:px-10">
               {facts.map((f) => (
@@ -435,6 +458,7 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
               ))}
             </ul>
           )}
+          <div className="lg:col-span-2">{downloadBtn(false)}</div>
           <p className="max-w-[40rem] border-t border-line pt-6 text-sm leading-relaxed text-stone lg:col-span-2">
             Government services are provided by REALTYLT LLC and are separate from the real estate services on the
             rest of this site.
