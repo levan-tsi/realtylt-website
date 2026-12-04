@@ -39,7 +39,7 @@ export function CapabilityStatement({ company: c }: { company: GovconCompany }) 
       `}</style>
       <article
         aria-label="Capability statement"
-        className="mx-auto box-border flex h-[11in] w-[8.5in] max-w-full flex-col overflow-hidden bg-white px-[0.7in] pb-[0.55in] pt-[0.6in] text-[10.5pt] leading-[1.5] text-black shadow-[0_30px_80px_rgba(0,0,0,0.5)] print:max-w-none print:shadow-none"
+        className="mx-auto box-border flex h-[11in] w-[8.5in] max-w-full flex-col overflow-hidden bg-white px-[0.7in] pb-[0.55in] pt-[0.6in] text-[10.5pt] leading-[1.5] text-black shadow-lift print:max-w-none print:shadow-none"
       >
         <div className="flex items-end justify-between gap-6 border-b-2 border-black pb-[0.16in]">
           <div>
