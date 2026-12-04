@@ -75,7 +75,8 @@ describe.each([
 describe("the capability statement", () => {
   it("leaves every unset fact's row off the page", () => {
     const dts = [...render().matchAll(/<dt[^>]*>([^<]*)<\/dt>/g)].map((m) => m[1]);
-    expect(dts).toEqual(["Legal name", "UEI", "CAGE code", "NAICS codes", "Registered in SAM.gov", "Address", "Point of contact"]);
+    expect(dts).toEqual(["Legal name", "UEI", "CAGE code", "NAICS codes", "Registered in SAM.gov", "Point of contact"]);
+    expect(render()).not.toMatch(/hooker|12601|<address/i);
     expect(render()).not.toContain("mailto:");
     expect(render()).not.toContain("NAICS 562111");
   });
@@ -90,7 +91,6 @@ describe("the capability statement", () => {
       "NAICS codes",
       "Small business under",
       "Registered in SAM.gov",
-      "Address",
       "Point of contact",
       "Email",
       "Phone",

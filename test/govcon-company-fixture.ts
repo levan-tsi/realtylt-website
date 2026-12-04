@@ -11,6 +11,5 @@ export const FILLED: GovconCompany = {
   pointOfContact: { name: "Test Person", title: "Test Title" },
   email: "test@example.com",
   phone: "(000) 000-0000",
-  address: { street: "1 Test Street", locality: "Testville", region: "NY", postalCode: "00000" },
   subPaymentTerms: null,
 };

@@ -24,7 +24,9 @@ describe("the shipped config", () => {
     expect(GOVCON_COMPANY.cage).toBe("9RYT7");
     expect(GOVCON_COMPANY.samActiveUntil).toBe("2027-07-15");
     expect(GOVCON_COMPANY.pointOfContact).toEqual({ name: "Levan Tsiklauri", title: "Owner" });
-    expect(GOVCON_COMPANY.address).toEqual({ street: "150 Hooker Ave", locality: "Poughkeepsie", region: "NY", postalCode: "12601" });
+    // The owner's home is SAM's physical address: no street address is ever printed (owner 2026-12-04).
+    expect(GOVCON_COMPANY).not.toHaveProperty("address");
+    expect(JSON.stringify(GOVCON_COMPANY)).not.toMatch(/hooker|12601/i);
     expect(GOVCON_COMPANY.naics).toHaveLength(20)
     expect(GOVCON_COMPANY.naics).not.toContain("531210");
     expect(GOVCON_COMPANY.naics).toContain("561720");
@@ -54,7 +56,6 @@ describe("publishReady", () => {
     ["pointOfContact", null, "point of contact"],
     ["email", null, "email"],
     ["email", "not an address", "email"],
-    ["address", null, "postal address"],
   ] as const)("is false when %s is %j", (key, value, label) => {
     const c = { ...FILLED, [key]: value } as GovconCompany;
     expect(publishReady(c)).toBe(false);
@@ -89,7 +90,7 @@ describe("the JSON-LD", () => {
     const ld = governmentServicesJsonLd(GOVCON_COMPANY, "https://realtylt.com");
     expect(ld).not.toHaveProperty("email");
     expect(ld).not.toHaveProperty("telephone");
-    expect(governmentServicesJsonLd({ ...GOVCON_COMPANY, address: null, uei: null, cage: null }, "https://realtylt.com")).toEqual({
+    expect(governmentServicesJsonLd({ ...GOVCON_COMPANY, uei: null, cage: null }, "https://realtylt.com")).toEqual({
       "@context": "https://schema.org",
       "@type": "Organization",
       name: "REALTYLT LLC",
@@ -105,6 +106,6 @@ describe("the JSON-LD", () => {
       { "@type": "PropertyValue", propertyID: "CAGE", value: "TEST0" },
     ]);
     expect(ld.email).toBe("test@example.com");
-    expect((ld.address as Record<string, string>).postalCode).toBe("00000");
+    expect(ld).not.toHaveProperty("address");
   });
 });

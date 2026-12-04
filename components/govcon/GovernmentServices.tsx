@@ -82,20 +82,6 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
       ? [{ label: "Small business under", value: `NAICS ${c.smallUnder.join(", ")}` }]
       : []),
     ...(active ? [{ label: "Registered in SAM.gov", value: `Active until ${active}` }] : []),
-    ...(c.address
-      ? [
-          {
-            label: "Address",
-            value: (
-              <address className="not-italic">
-                {c.address.street}
-                <br />
-                {c.address.locality}, {c.address.region} {c.address.postalCode}
-              </address>
-            ),
-          },
-        ]
-      : []),
     ...(c.pointOfContact
       ? [{ label: "Point of contact", value: [c.pointOfContact.name, c.pointOfContact.title].filter(Boolean).join(", ") }]
       : []),
@@ -255,7 +241,7 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
               Search for {c.legalName}
               {c.uei ? <>, or for our UEI, {c.uei}</> : null}.
             </>,
-            <>Check that the name{c.address ? " and the address" : ""} match what we sent you.</>,
+            <>Check that the name matches what we sent you.</>,
           ].map((step, i) => (
             <li key={i} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 border-t border-line py-4 leading-relaxed text-ink-soft first:border-t-0 first:pt-0">
               <span aria-hidden className="pt-px text-stone">

@@ -8,13 +8,6 @@ import type { Metadata } from "next";
  * true. The CRM keeps its own copy of these facts (settings.govcon.company); the two are compared by hand
  * before any push (plan, orchestrator step 8). Never invent a value here. */
 
-export interface GovconAddress {
-  street: string;
-  locality: string;
-  region: string;
-  postalCode: string;
-}
-
 export interface GovconCompany {
   legalName: string;
   uei: string | null;
@@ -26,14 +19,15 @@ export interface GovconCompany {
   pointOfContact: { name: string; title: string | null } | null;
   email: string | null;
   phone: string | null;
-  address: GovconAddress | null;
   subPaymentTerms: string | null;
 }
 
 export const GOVCON_COMPANY: GovconCompany = {
   legalName: "REALTYLT LLC",
   // The next six facts are read from the SAM.gov entity record for REALTYLT LLC (printed 2026-12-02, saved as
-  // exhibit I of the DIBBS package: page 1 identity and address, page 3 contact and NAICS codes).
+  // exhibit I of the DIBBS package: page 1 identity, page 3 contact and NAICS codes).
+  // NO STREET ADDRESS, EVER (owner 2026-12-04): SAM's physical address is his home; this site never prints it,
+  // so the config has no field for one.
   uei: "NNWNUATUKZN1",
   cage: "9RYT7",
   // The codes on the SAM profile, in SAM's order, EXCEPT 531210 (offices of real estate agents and brokers, SAM's
@@ -48,8 +42,6 @@ export const GOVCON_COMPANY: GovconCompany = {
   pointOfContact: { name: "Levan Tsiklauri", title: "Owner" }, // SAM page 3: Government Business POC
   email: null, // OWNER-INPUT: "govcon@realtylt.com" once the mailbox exists and receives. SAM holds a personal Gmail address; the page says price requests come FROM this address, so it is not used.
   phone: null, // OWNER-INPUT: the GovCon number, once bought (Phase 6). SAM holds a personal number; not used.
-  // SAM page 1, physical address. A home office: it appears in the capability statement and the JSON-LD.
-  address: { street: "150 Hooker Ave", locality: "Poughkeepsie", region: "NY", postalCode: "12601" },
   subPaymentTerms: null, // OWNER-INPUT: how and when subcontractors are paid (not held by SAM)
 };
 
@@ -110,9 +102,6 @@ export function missingFacts(c: GovconCompany = GOVCON_COMPANY): string[] {
   if (c.naics.length === 0 || c.naics.some((n) => !/^\d{6}$/.test(n))) missing.push("NAICS codes");
   if (!c.pointOfContact || !set(c.pointOfContact.name)) missing.push("point of contact");
   if (!set(c.email) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) missing.push("email");
-  if (!c.address || ![c.address.street, c.address.locality, c.address.region, c.address.postalCode].every(set)) {
-    missing.push("postal address");
-  }
   return missing;
 }
 
@@ -164,18 +153,6 @@ export function governmentServicesJsonLd(c: GovconCompany = GOVCON_COMPANY, site
     url: `${siteUrl}${GOVCON_PAGE_PATH}`,
     ...(set(c.email) ? { email: c.email } : {}),
     ...(set(c.phone) ? { telephone: c.phone } : {}),
-    ...(c.address
-      ? {
-          address: {
-            "@type": "PostalAddress",
-            streetAddress: c.address.street,
-            addressLocality: c.address.locality,
-            addressRegion: c.address.region,
-            postalCode: c.address.postalCode,
-            addressCountry: "US",
-          },
-        }
-      : {}),
     ...(identifier.length ? { identifier } : {}),
   };
 }
