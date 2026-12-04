@@ -41,7 +41,7 @@ export function CopyValue({ value, label, tone = "dark" }: { value: string; labe
       >
         {done ? "Copied" : "Copy"}
       </button>
-      <span role="status" className="sr-only">
+      <span role="status" aria-live="polite" className="sr-only">
         {done ? `${label} copied` : ""}
       </span>
     </>
