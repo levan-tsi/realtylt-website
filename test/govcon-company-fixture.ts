@@ -10,6 +10,6 @@ export const FILLED: GovconCompany = {
   samActiveUntil: "2099-01-31",
   pointOfContact: { name: "Test Person", title: "Test Title" },
   email: "test@example.com",
-  phone: "(000) 000-0000",
+  phone: "+10000000000",
   subPaymentTerms: null,
 };

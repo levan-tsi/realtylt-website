@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { GOVCON_SERVICES, NAICS_NAMES, type GovconCompany } from "@/lib/govcon-company";
+import { formatPhone, GOVCON_SERVICES, NAICS_NAMES, type GovconCompany } from "@/lib/govcon-company";
 import { CopyValue } from "./CopyValue";
 
 /** /government-services, REALTYLT LLC's page for its federal service contracts (GovCon plan 2026-12-03,
@@ -193,7 +193,7 @@ export function GovernmentServices({ company: c }: { company: GovconCompany }) {
                 href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}
                 className="py-2 underline decoration-white/40 decoration-1 underline-offset-[5px] transition-colors hover:decoration-moon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moon"
               >
-                {c.phone}
+                {formatPhone(c.phone)}
               </a>
             ),
           },

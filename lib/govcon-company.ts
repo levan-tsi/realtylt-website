@@ -40,8 +40,8 @@ export const GOVCON_COMPANY: GovconCompany = {
   smallUnder: [], // OWNER-INPUT: the SAM entity page does not list small-business status per code (it is in Reps and Certs, not printed)
   samActiveUntil: "2027-07-15", // SAM page 1: Active Registration, expiration Jul 15, 2027
   pointOfContact: { name: "Levan Tsiklauri", title: "Owner" }, // SAM page 3: Government Business POC
-  email: null, // OWNER-INPUT: "govcon@realtylt.com" once the mailbox exists and receives. SAM holds a personal Gmail address; the page says price requests come FROM this address, so it is not used.
-  phone: null, // OWNER-INPUT: the GovCon number, once bought (Phase 6). SAM holds a personal number; not used.
+  email: "govcon@realtylt.com", // the GovCon mailbox (owner 2026-12-04). SAM holds a personal Gmail address; price requests come FROM this address, so it is not used.
+  phone: "+18454488947", // the GovCon number (owner 2026-12-04), stored E.164; shown as (845) 448-8947 by formatPhone(). SAM holds a personal number; not used.
   subPaymentTerms: null, // OWNER-INPUT: how and when subcontractors are paid (not held by SAM)
 };
 
@@ -91,6 +91,15 @@ export const NAICS_NAMES: Readonly<Record<string, string>> = {
   "561499": "All other business support services",
   "561599": "All other travel arrangement and reservation services",
 };
+
+/** "+18454488947" -> "(845) 448-8947". Anything that is not a plain US number is returned as it was stored. */
+export function formatPhone(p: string): string {
+  const m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(p);
+  return m ? `(${m[1]}) ${m[2]}-${m[3]}` : p;
+}
+
+/** Where the work is done. A region only, never a street (owner 2026-12-04). */
+export const GOVCON_REGION = "Hudson Valley, New York";
 
 const set = (s: string | null | undefined): s is string => typeof s === "string" && s.trim().length > 0;
 
@@ -153,6 +162,7 @@ export function governmentServicesJsonLd(c: GovconCompany = GOVCON_COMPANY, site
     url: `${siteUrl}${GOVCON_PAGE_PATH}`,
     ...(set(c.email) ? { email: c.email } : {}),
     ...(set(c.phone) ? { telephone: c.phone } : {}),
+    areaServed: { "@type": "State", name: "New York" },
     ...(identifier.length ? { identifier } : {}),
   };
 }

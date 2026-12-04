@@ -26,7 +26,7 @@ const VENDORS = /pdf-lib|google|gmail|supabase|vercel|twilio|vapi|hermes|openai|
 const FORBIDDEN = /broker|realtor|listing|\bmls\b/i;
 
 describe.each([
-  ["with the shipped (null) facts", GOVCON_COMPANY],
+  ["with the shipped facts", GOVCON_COMPANY],
   ["with a filled test config", FILLED],
 ])("the page %s", (_, company) => {
   const html = render(company);
@@ -74,10 +74,12 @@ describe.each([
 
 describe("the capability statement", () => {
   it("leaves every unset fact's row off the page", () => {
-    const dts = [...render().matchAll(/<dt[^>]*>([^<]*)<\/dt>/g)].map((m) => m[1]);
+    const bare = { ...GOVCON_COMPANY, email: null, phone: null };
+    const dts = [...render(bare).matchAll(/<dt[^>]*>([^<]*)<\/dt>/g)].map((m) => m[1]);
     expect(dts).toEqual(["Legal name", "UEI", "CAGE code", "NAICS codes", "Registered in SAM.gov", "Point of contact"]);
-    expect(render()).not.toMatch(/hooker|12601|<address/i);
-    expect(render()).not.toContain("mailto:");
+    expect(render(bare)).not.toContain("mailto:");
+    expect(render(bare)).not.toContain("tel:");
+    expect(render()).not.toMatch(/hooker|12601|<address|streetAddress|PostalAddress/i);
     expect(render()).not.toContain("NAICS 562111");
   });
 
@@ -96,6 +98,7 @@ describe("the capability statement", () => {
       "Phone",
     ]);
     expect(html).toMatch(/<a href="mailto:test@example.com"[^>]*>test@example.com<\/a>/);
+    expect(html).toMatch(/<a href="tel:\+10000000000"[^>]*>\(000\) 000-0000<\/a>/);
     expect(textOf(html)).toContain("Active until January 31, 2099");
     expect(textOf(html)).toContain("561720 Janitorial services");
     // A confirmed code shows beside its service; a candidate code does not.
@@ -167,6 +170,13 @@ describe("the two site maps", () => {
     const { xml, dir } = await load(false);
     expect(xml).not.toContain("/government-services");
     expect(dir).not.toContain("/government-services");
+  });
+
+  it("list it as shipped, with the real facts", async () => {
+    vi.resetModules();
+    const sitemap = (await import("@/app/sitemap")).default;
+    const xml = (await sitemap()).map((e) => new URL(e.url).pathname);
+    expect(xml.filter((p) => p === "/government-services")).toHaveLength(1);
   });
 
   it("list it exactly once each when it is ready", async () => {

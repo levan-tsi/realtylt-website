@@ -5,6 +5,7 @@ import {
   GOVCON_TITLE,
   governmentServicesJsonLd,
   governmentServicesMetadata,
+  formatPhone,
   missingFacts,
   publishReady,
   type GovconCompany,
@@ -30,13 +31,20 @@ describe("the shipped config", () => {
     expect(GOVCON_COMPANY.naics).toHaveLength(20)
     expect(GOVCON_COMPANY.naics).not.toContain("531210");
     expect(GOVCON_COMPANY.naics).toContain("561720");
-    for (const k of ["email", "phone", "subPaymentTerms"] as const) expect(GOVCON_COMPANY[k], k).toBeNull();
+    expect(GOVCON_COMPANY.email).toBe("govcon@realtylt.com");
+    expect(GOVCON_COMPANY.phone).toBe("+18454488947");
+    expect(GOVCON_COMPANY.subPaymentTerms).toBeNull();
     expect(GOVCON_COMPANY.smallUnder).toEqual([]);
   });
 
-  it("is not ready to publish while the GovCon mailbox is not set, and says so", () => {
-    expect(publishReady()).toBe(false);
-    expect(missingFacts()).toEqual(["email"]);
+  it("is ready to publish: no required fact is missing", () => {
+    expect(missingFacts()).toEqual([]);
+    expect(publishReady()).toBe(true);
+  });
+
+  it("formats the phone for people and keeps E.164 for machines", () => {
+    expect(formatPhone("+18454488947")).toBe("(845) 448-8947");
+    expect(formatPhone("not a number")).toBe("not a number");
   });
 });
 
@@ -69,7 +77,8 @@ describe("publishReady", () => {
 
 describe("the page's metadata", () => {
   it("is noindex while the facts are incomplete, and indexable once they are", () => {
-    expect(governmentServicesMetadata(GOVCON_COMPANY).robots).toEqual({ index: false, follow: true });
+    expect(governmentServicesMetadata({ ...GOVCON_COMPANY, email: null }).robots).toEqual({ index: false, follow: true });
+    expect(governmentServicesMetadata(GOVCON_COMPANY).robots).toBeUndefined();
     expect(governmentServicesMetadata(FILLED).robots).toBeUndefined();
   });
 
@@ -87,14 +96,15 @@ describe("the page's metadata", () => {
 
 describe("the JSON-LD", () => {
   it("omits every fact that is not set", () => {
-    const ld = governmentServicesJsonLd(GOVCON_COMPANY, "https://realtylt.com");
+    const ld = governmentServicesJsonLd({ ...GOVCON_COMPANY, email: null, phone: null }, "https://realtylt.com");
     expect(ld).not.toHaveProperty("email");
     expect(ld).not.toHaveProperty("telephone");
-    expect(governmentServicesJsonLd({ ...GOVCON_COMPANY, uei: null, cage: null }, "https://realtylt.com")).toEqual({
+    expect(governmentServicesJsonLd({ ...GOVCON_COMPANY, email: null, phone: null, uei: null, cage: null }, "https://realtylt.com")).toEqual({
       "@context": "https://schema.org",
       "@type": "Organization",
       name: "REALTYLT LLC",
       url: "https://realtylt.com/government-services",
+      areaServed: { "@type": "State", name: "New York" },
     });
     expect(JSON.stringify(ld)).not.toMatch(/null|undefined/);
   });
@@ -107,5 +117,18 @@ describe("the JSON-LD", () => {
     ]);
     expect(ld.email).toBe("test@example.com");
     expect(ld).not.toHaveProperty("address");
+  });
+
+  it("carries the shipped email, telephone, area and identifiers, and no street, ZIP or address", () => {
+    const ld = governmentServicesJsonLd(GOVCON_COMPANY, "https://realtylt.com") as Record<string, unknown>;
+    expect(ld.email).toBe("govcon@realtylt.com");
+    expect(ld.telephone).toBe("+18454488947");
+    expect(ld.areaServed).toEqual({ "@type": "State", "name": "New York" });
+    expect(ld.identifier).toEqual([
+      { "@type": "PropertyValue", propertyID: "UEI", value: "NNWNUATUKZN1" },
+      { "@type": "PropertyValue", propertyID: "CAGE", value: "9RYT7" },
+    ]);
+    expect(ld).not.toHaveProperty("address");
+    expect(JSON.stringify(ld)).not.toMatch(/hooker|12601|PostalAddress|streetAddress|postalCode/i);
   });
 });
